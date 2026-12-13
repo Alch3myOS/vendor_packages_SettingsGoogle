@@ -102,25 +102,28 @@ public class AccessibilityAppearanceProvider extends ContentProvider {
                                             getContext(),
                                             "simple_mode_data_store_data_for_feature_toggle")
                                     .build();
-                    Preferences preferences = rxDataStore.data().blockingFirst();
-                    int displaySize = preferences.get(SimpleModeUtils.KEY_USER_DISPLAY_SIZE);
-                    float fontSize = preferences.get(SimpleModeUtils.KEY_USER_FONT_SIZE);
-                    String navMode = preferences.get(SimpleModeUtils.KEY_USER_NAVIGATION_MODE);
-                    int navModeConfig =
-                            preferences.get(SimpleModeUtils.KEY_USER_NAVIGATION_MODE_CONFIG);
-                    int touchTime = preferences.get(SimpleModeUtils.KEY_USER_TOUCH_TIME);
-                    String gridOption = preferences.get(SimpleModeUtils.KEY_USER_GRID_OPTION);
-                    long initTime = preferences.get(SimpleModeUtils.KEY_INIT_TIME);
-                    bundle.putString("MATCHA_BACKUP_DISPLAY_SIZE", String.valueOf(displaySize));
-                    bundle.putString("MATCHA_BACKUP_FONT_SIZE", String.valueOf(fontSize));
-                    bundle.putString("MATCHA_BACKUP_NAVIGATION_MODE", String.valueOf(navMode));
-                    bundle.putString(
-                            "MATCHA_BACKUP_NAVIGATION_MODE_CONFIG", String.valueOf(navModeConfig));
-                    bundle.putString("MATCHA_BACKUP_TOUCH_TIME", String.valueOf(touchTime));
-                    bundle.putString("MATCHA_BACKUP_GRID_OPTION", String.valueOf(gridOption));
-                    bundle.putString("MATCHA_BACKUP_INIT_TIME", String.valueOf(initTime));
-                    rxDataStore.dispose();
-                    rxDataStore.shutdownComplete().blockingAwait();
+                    try {
+                        Preferences preferences = rxDataStore.data().blockingFirst();
+                        Integer displaySize = preferences.get(SimpleModeUtils.KEY_USER_DISPLAY_SIZE);
+                        Float fontSize = preferences.get(SimpleModeUtils.KEY_USER_FONT_SIZE);
+                        String navMode = preferences.get(SimpleModeUtils.KEY_USER_NAVIGATION_MODE);
+                        Integer navModeConfig =
+                                preferences.get(SimpleModeUtils.KEY_USER_NAVIGATION_MODE_CONFIG);
+                        Integer touchTime = preferences.get(SimpleModeUtils.KEY_USER_TOUCH_TIME);
+                        String gridOption = preferences.get(SimpleModeUtils.KEY_USER_GRID_OPTION);
+                        Long initTime = preferences.get(SimpleModeUtils.KEY_INIT_TIME);
+                        bundle.putString("MATCHA_BACKUP_DISPLAY_SIZE", String.valueOf(displaySize));
+                        bundle.putString("MATCHA_BACKUP_FONT_SIZE", String.valueOf(fontSize));
+                        bundle.putString("MATCHA_BACKUP_NAVIGATION_MODE", String.valueOf(navMode));
+                        bundle.putString(
+                                "MATCHA_BACKUP_NAVIGATION_MODE_CONFIG", String.valueOf(navModeConfig));
+                        bundle.putString("MATCHA_BACKUP_TOUCH_TIME", String.valueOf(touchTime));
+                        bundle.putString("MATCHA_BACKUP_GRID_OPTION", String.valueOf(gridOption));
+                        bundle.putString("MATCHA_BACKUP_INIT_TIME", String.valueOf(initTime));
+                    } finally {
+                        rxDataStore.dispose();
+                        rxDataStore.shutdownComplete().blockingAwait();
+                    }
                 }
                 return bundle;
             case "METHOD_GET_CURRENT_ACCESSIBILITY_APPEARANCE_CONFIGS":
@@ -151,9 +154,8 @@ public class AccessibilityAppearanceProvider extends ContentProvider {
             return null;
         }
         SimpleModeUtils.setWallpaper(getContext());
-        InputStream inputStream =
-                getContext().getResources().openRawResource(R.raw.simple_mode_launcher_layout);
-        try {
+        try (InputStream inputStream =
+                getContext().getResources().openRawResource(R.raw.simple_mode_launcher_layout)) {
             File file = new File(getContext().getCacheDir(), "launcher_layout");
             if (file.exists()) {
                 file.delete();

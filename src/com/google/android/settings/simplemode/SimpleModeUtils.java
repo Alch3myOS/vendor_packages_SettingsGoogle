@@ -204,16 +204,26 @@ public abstract class SimpleModeUtils {
     protected static String getDataForFeatureToggle(Context context) {
         RxDataStore<Preferences> rxDataStore =
                 new RxPreferenceDataStoreBuilder(context, DATA_STORE_FEATURE_TOGGLE).build();
-        Preferences preferences = rxDataStore.data().blockingFirst();
-        int displaySize = preferences.get(KEY_USER_DISPLAY_SIZE);
-        float fontSize = preferences.get(KEY_USER_FONT_SIZE);
-        String navMode = preferences.get(KEY_USER_NAVIGATION_MODE);
-        int navModeConfig = preferences.get(KEY_USER_NAVIGATION_MODE_CONFIG);
-        int touchTime = preferences.get(KEY_USER_TOUCH_TIME);
-        String gridOption = preferences.get(KEY_USER_GRID_OPTION);
-        long initTime = preferences.get(KEY_INIT_TIME);
-        rxDataStore.dispose();
-        rxDataStore.shutdownComplete().blockingAwait();
+        final Integer displaySize;
+        final Float fontSize;
+        final String navMode;
+        final Integer navModeConfig;
+        final Integer touchTime;
+        final String gridOption;
+        final Long initTime;
+        try {
+            Preferences preferences = rxDataStore.data().blockingFirst();
+            displaySize = preferences.get(KEY_USER_DISPLAY_SIZE);
+            fontSize = preferences.get(KEY_USER_FONT_SIZE);
+            navMode = preferences.get(KEY_USER_NAVIGATION_MODE);
+            navModeConfig = preferences.get(KEY_USER_NAVIGATION_MODE_CONFIG);
+            touchTime = preferences.get(KEY_USER_TOUCH_TIME);
+            gridOption = preferences.get(KEY_USER_GRID_OPTION);
+            initTime = preferences.get(KEY_INIT_TIME);
+        } finally {
+            rxDataStore.dispose();
+            rxDataStore.shutdownComplete().blockingAwait();
+        }
         return String.valueOf(displaySize)
                 + ","
                 + String.valueOf(fontSize)
